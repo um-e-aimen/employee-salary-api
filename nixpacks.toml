@@ -1,0 +1,17 @@
+[phases.setup]
+nixPkgs = ["python311", "gcc"]
+
+[phases.install]
+cmds = ["pip install -r requirements.txt"]
+
+[phases.build]
+# Generate dataset and train the model during build, so salary_model.pkl
+# is baked into the deployed image. The /predict endpoint can then serve
+# requests immediately on container start.
+cmds = [
+    "python generate_dataset.py",
+    "python train_model.py"
+]
+
+[start]
+cmd = "gunicorn app:app --bind 0.0.0.0:$PORT"
